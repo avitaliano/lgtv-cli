@@ -1,10 +1,16 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as commands from './commands.ts';
 
+// package.json sits one level up from both src/ and dist/.
+function version(): string {
+  return JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+}
+
 const HELP = `lgtv: remote control for LG webOS TVs
 
-Usage: lgtv <command> [args] [--json]
+Usage: lgtv <command> [args] [--json]   (lgtv --version)
 
   setup <ip>            pair with the TV (accept the prompt on screen) and save config
   on                    wake the TV (Wake-on-LAN)
@@ -28,10 +34,15 @@ async function run(argv: string[]): Promise<string> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
-    options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
+    options: {
+      json: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+    },
   });
   const [command, ...rest] = positionals;
   const json = values.json ?? false;
+  if (values.version || command === 'version') return version();
   if (values.help || !command || command === 'help') return HELP;
 
   switch (command) {

@@ -10,7 +10,7 @@
   `avitaliano/tap/lgtv`. Brew install verified against the TV.
 
 ## Next
-- Automate releases (tag → npm publish + release asset + formula bump).
+- First automated release (v0.1.1) once the npm trusted publisher and tap token are set.
 - Standalone binaries (Node single executable) so Homebrew needn't depend on Node.
 
 ## Blockers

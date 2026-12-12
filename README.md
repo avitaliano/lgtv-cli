@@ -56,11 +56,17 @@ npm run build         # dist/ for publishing
 ```
 
 ## Releasing
-1. Bump `version` in `package.json`, commit, `git tag vX.Y.Z && git push --tags`.
-2. `npm publish` (builds `dist/` first) and `npm pack`.
-3. `gh release create vX.Y.Z lgtv-cli-X.Y.Z.tgz`.
-4. In `avitaliano/homebrew-tap`, update `Formula/lgtv.rb`: `url` and `sha256`
-   (`shasum -a 256 lgtv-cli-X.Y.Z.tgz`). Template: `packaging/homebrew/lgtv.rb`.
+```sh
+npm version patch            # or minor/major: bumps package.json, commits, tags vX.Y.Z
+git push --follow-tags
+```
+The tag triggers `.github/workflows/release.yml`: tests, packs one tarball, publishes it to npm
+(trusted publishing), attaches it to a GitHub release, and renders `packaging/homebrew/lgtv.rb`
+into `avitaliano/homebrew-tap`.
+
+One-time setup: an npm trusted publisher for this repo and workflow `release.yml`
+(npmjs.com, package Settings), and a `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with
+Contents read/write on `avitaliano/homebrew-tap` only.
 
 ## License
 MIT

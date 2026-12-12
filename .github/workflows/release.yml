@@ -1,0 +1,61 @@
+name: release
+
+# Push a tag vX.Y.Z (npm version patch && git push --follow-tags) to publish:
+# npm (trusted publishing, no token), GitHub release with the same tarball, Homebrew formula bump.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # create the GitHub release
+  id-token: write # npm trusted publishing (OIDC) + provenance
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Use an npm that supports trusted publishing (11.5.1+)
+        run: npm install -g npm@11
+
+      - name: Tag must match package.json
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          test "v$VERSION" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != package.json $VERSION"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TARBALL=lgtv-cli-$VERSION.tgz" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Pack once (npm, GitHub and Homebrew all ship this file)
+        run: |
+          npm pack
+          node dist/cli.js --version | grep -qx "$VERSION"
+          echo "SHA256=$(sha256sum "$TARBALL" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Publish to npm
+        run: npm publish "$TARBALL" --access public
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$TARBALL" --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Bump Homebrew formula
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/avitaliano/homebrew-tap.git" tap
+          sed -e "s/__VERSION__/$VERSION/g" -e "s/__SHA256__/$SHA256/" packaging/homebrew/lgtv.rb > tap/Formula/lgtv.rb
+          cd tap
+          git add Formula/lgtv.rb
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "feat: lgtv $VERSION"
+          git push

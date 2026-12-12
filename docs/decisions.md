@@ -30,3 +30,9 @@ WebSocket can't take a custom socket or skip certificate checks.
 ## 2026-12-12 Distribution: npm + Homebrew tap
 npm (`lgtv-cli`) is the source package; the Homebrew formula in `avitaliano/homebrew-tap` installs
 that same tarball from the GitHub release. Template: `packaging/homebrew/lgtv.rb`.
+
+## 2026-12-13 Releases from a tag
+`release.yml` runs on `v*` tags. npm publishes through trusted publishing (OIDC, provenance), so no
+npm token lives in GitHub; the tag push is the human step. One `npm pack` tarball goes to npm, the
+GitHub release and the formula's sha256. The formula is rendered from the template in this repo each
+release, so the tap can't drift. The tap push uses a fine-grained token scoped to the tap repo.
