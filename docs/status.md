@@ -6,9 +6,10 @@
   off (5-16 s), volume, app launch, remote keys, toast, ambiguous-name errors.
 - Unit tests: SSAP client against a fake TV, magic packet, name matching, volume parsing.
 - Packaging: compiled `dist/`, npm metadata, Homebrew formula template, agent skill, CI.
+- Released v0.1.0: GitHub release, npm `lgtv-cli` (staged publish, approved), Homebrew
+  `avitaliano/tap/lgtv`. Brew install verified against the TV.
 
 ## Next
-- Publish to npm; first GitHub release; create the Homebrew tap.
 - Automate releases (tag → npm publish + release asset + formula bump).
 - Standalone binaries (Node single executable) so Homebrew needn't depend on Node.
 
