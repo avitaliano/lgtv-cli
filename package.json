@@ -1,0 +1,40 @@
+{
+  "name": "lgtv-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Command-line remote for LG webOS TVs (SSAP over WebSocket, Wake-on-LAN)",
+  "keywords": ["lg", "webos", "tv", "remote", "cli", "wake-on-lan", "ssap"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avitaliano/lgtv-cli.git"
+  },
+  "homepage": "https://github.com/avitaliano/lgtv-cli#readme",
+  "bugs": "https://github.com/avitaliano/lgtv-cli/issues",
+  "bin": {
+    "lgtv": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lgtv": "node --no-warnings src/cli.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

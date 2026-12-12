@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the TypeScript CLI directly (Node type stripping, no build step).
+root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+exec node --no-warnings "$root/src/cli.ts" "$@"
