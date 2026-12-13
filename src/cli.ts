@@ -2,6 +2,10 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as commands from './commands.ts';
+import { createHttpServer, loadOrCreateToken, parseListen, tokenPath } from './mcp/http.ts';
+import { createServer } from './mcp/protocol.ts';
+import { serveStdio } from './mcp/stdio.ts';
+import { TOOLS } from './mcp/tools.ts';
 
 // package.json sits one level up from both src/ and dist/.
 function version(): string {
@@ -22,6 +26,9 @@ Usage: lgtv <command> [args] [--json]   (lgtv --version)
   app <name>            launch an app (e.g. lgtv app netflix)
   key <key>...          press remote buttons (up down left right ok back home red green ...)
   toast <message>       show a notification on screen
+  mcp                   MCP server for AI agents over stdio
+  mcp --http [host:port]  MCP over HTTP (default 127.0.0.1:8765, bearer token required)
+  mcp token             print the HTTP bearer token (created on first use)
 
 Config: ~/.config/lgtv/config.json (override with LGTV_CONFIG)`;
 
@@ -30,7 +37,25 @@ function required(value: string | undefined, usage: string): string {
   return value;
 }
 
-async function run(argv: string[]): Promise<string> {
+async function mcp(args: string[], useHttp: boolean): Promise<string | undefined> {
+  if (args[0] === 'token') return loadOrCreateToken();
+  const server = createServer(TOOLS, version());
+  if (!useHttp) {
+    await serveStdio(server);
+    return undefined;
+  }
+  const { host, port } = parseListen(args[0]);
+  const httpServer = createHttpServer(server, loadOrCreateToken());
+  await new Promise<void>((resolve, reject) => {
+    httpServer.once('error', reject);
+    httpServer.listen(port, host, resolve);
+  });
+  console.error(`lgtv MCP listening on http://${host}:${port}/mcp (token: ${tokenPath()})`);
+  await new Promise(() => {}); // serve until killed
+  return undefined;
+}
+
+async function run(argv: string[]): Promise<string | undefined> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -38,6 +63,7 @@ async function run(argv: string[]): Promise<string> {
       json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
+      http: { type: 'boolean' },
     },
   });
   const [command, ...rest] = positionals;
@@ -57,12 +83,14 @@ async function run(argv: string[]): Promise<string> {
     case 'app': return commands.app(required(rest.join(' '), 'app <name>'));
     case 'key': return rest.length ? commands.key(rest) : Promise.reject(new Error('usage: lgtv key <key>...'));
     case 'toast': return commands.toast(required(rest.join(' '), 'toast <message>'));
+    case 'mcp': return mcp(rest, values.http ?? false);
     default: throw new Error(`unknown command "${command}". Run \`lgtv help\`.`);
   }
 }
 
 try {
-  console.log(await run(process.argv.slice(2)));
+  const output = await run(process.argv.slice(2));
+  if (output !== undefined) console.log(output);
   process.exit(0);
 } catch (error) {
   console.error(`lgtv: ${error instanceof Error ? error.message : error}`);

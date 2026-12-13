@@ -36,3 +36,14 @@ that same tarball from the GitHub release. Template: `packaging/homebrew/lgtv.rb
 npm token lives in GitHub; the tag push is the human step. One `npm pack` tarball goes to npm, the
 GitHub release and the formula's sha256. The formula is rendered from the template in this repo each
 release, so the tap can't drift. The tap push uses a fine-grained token scoped to the tap repo.
+
+## 2026-12-13 MCP server inside the CLI, hand-rolled
+`lgtv mcp` serves the same `commands.ts` functions as MCP tools, so one install gives both. The
+protocol surface is small (initialize, ping, tools/list, tools/call), so it's written by hand rather
+than pulling in the SDK and its dependencies. Two transports: stdio for clients that spawn the
+server, and stateless streamable HTTP (`POST /mcp`, JSON responses, no SSE or sessions) for clients
+that can't, such as an agent in a Docker container that has no route to the LAN. HTTP binds to
+loopback by default and always requires a bearer token (`mcp-token` next to the config): containers
+reach the host through `host.docker.internal`, and an agent reading untrusted input shouldn't be the
+only thing between the internet and the TV. Tool calls run one at a time. No setup tool: pairing
+needs a person at the TV.

@@ -32,13 +32,30 @@ lgtv apps [--json]            # installed apps
 lgtv app <name>               # lgtv app netflix
 lgtv key <key>...             # lgtv key down down ok; lgtv key home
 lgtv toast "<message>"
+lgtv mcp [--http [host:port]]  # MCP server for AI agents (see below)
 ```
 Names match case-insensitively on the label or id: exact match, then prefix, then substring.
 Ambiguous names list the candidates.
 
 ## For AI agents
-`skills/lgtv/SKILL.md` is an [Agent Skill](https://agentskills.io) describing how to drive the TV
-with this CLI. Copy the `skills/lgtv` folder into your agent's skills directory
+**MCP server.** `lgtv mcp` exposes the TV as [MCP](https://modelcontextprotocol.io) tools:
+`tv_status`, `tv_power`, `tv_volume`, `tv_inputs`, `tv_apps`, `tv_launch_app`, `tv_press_keys`,
+`tv_toast`. Pairing stays a human step (`lgtv setup`), so there is no setup tool.
+
+- Local clients (stdio): the client starts the server itself.
+  ```sh
+  claude mcp add lgtv -- lgtv mcp
+  ```
+- Agents in containers or on other hosts (streamable HTTP):
+  ```sh
+  lgtv mcp --http                  # listens on 127.0.0.1:8765; or --http 0.0.0.0:8765
+  lgtv mcp token                   # bearer token, created on first use (mode 600)
+  ```
+  Point the client at `http://<host>:8765/mcp` with `Authorization: Bearer <token>`. From a Docker
+  container on the same machine that is `http://host.docker.internal:8765/mcp`.
+
+**Agent Skill.** `skills/lgtv/SKILL.md` is an [Agent Skill](https://agentskills.io) describing how
+to drive the TV with the CLI. Copy the `skills/lgtv` folder into your agent's skills directory
 (e.g. `~/.claude/skills/`).
 
 ## macOS Local Network privacy

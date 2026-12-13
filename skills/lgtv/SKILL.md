@@ -9,6 +9,9 @@ description: Control an LG webOS TV from the command line with the `lgtv` CLI - 
 which needs someone at the TV to accept a prompt). If a command says "not set up yet", ask the user
 to run setup; don't run it yourself unless they're at the TV.
 
+If the `lgtv` MCP tools (`tv_status`, `tv_power`, ...) are available, use them instead of the
+shell; the same rules below apply.
+
 ## Commands
 | Goal | Command |
 |---|---|
