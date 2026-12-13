@@ -1,9 +1,17 @@
 {
   "name": "lgtv-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Command-line remote for LG webOS TVs (SSAP over WebSocket, Wake-on-LAN)",
-  "keywords": ["lg", "webos", "tv", "remote", "cli", "wake-on-lan", "ssap"],
+  "keywords": [
+    "lg",
+    "webos",
+    "tv",
+    "remote",
+    "cli",
+    "wake-on-lan",
+    "ssap"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
